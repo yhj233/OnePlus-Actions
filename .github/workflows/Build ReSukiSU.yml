@@ -566,6 +566,23 @@ jobs:
 
           echo "✅ Droidspaces kABI 补丁全部应用完成"
 
+      - name: "⚡ Apply NTSYNC Patch | 应用 NTSYNC 驱动补丁"
+        run: |
+          set -e
+          cd kernel_workspace/kernel_platform/common
+
+          echo "⬇️ 正在下载 WildKernels ntsync backport 补丁..."
+          wget https://raw.githubusercontent.com/WildKernels/kernel_patches/main/common/ntsync/ntsync_base.patch -O ntsync_base.patch
+          wget https://raw.githubusercontent.com/WildKernels/kernel_patches/main/common/ntsync/ntsync_compat_android12-5.10.patch -O ntsync_compat.patch
+
+          echo "🛠️ 应用 ntsync_base.patch (新增 drivers/misc/ntsync.c 与 UAPI 头)..."
+          patch -p1 < ntsync_base.patch
+
+          echo "🛠️ 应用 ntsync_compat_android12-5.10.patch (Kconfig/Makefile/lockdep 兼容层)..."
+          patch -p1 < ntsync_compat.patch
+
+          echo "✅ ntsync 驱动补丁应用完成 (CONFIG_NTSYNC=y 将作为内建编入 Image)"
+
 
 
 
